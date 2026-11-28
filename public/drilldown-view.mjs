@@ -111,7 +111,7 @@ export function renderDrilldown(data, group, fundCode, state = {}, previousData 
   const firstVisibleDepth = Math.max(0, path.length - 2);
   const options = `<div class="branch-flow${path.length ? '' : ' is-root'}" aria-label="Spending classification path">${Array.from({ length: path.length - firstVisibleDepth }, (_, offset) => branchColumn(data, previousData, group, fundCode, path, firstVisibleDepth + offset)).join('')}${selected.level
     ? branchColumn(data, previousData, group, fundCode, path, path.length, state.animate)
-    : `<section class="branch-column is-entering${state.animate ? ' is-animated' : ''} branch-payees" data-branch-level="${spendingLevels.length}" aria-label="Payees"><header class="branch-column-head"><span>Payees</span><p>Entities named on public paid vouchers.</p></header>${vendorSection(state)}</section>`}</div>`;
+    : `<section class="branch-column is-entering${state.animate ? ' is-animated' : ''} branch-payees" data-branch-level="${spendingLevels.length}" aria-label="Payees"><header class="branch-column-head"><span>Payees</span><p>Entities named on public paid vouchers.</p></header><p>See paid vendors below the flow.</p></section>`}</div>`;
   const level = selected.level ? safe(selected.level.name) : 'Payees and vouchers';
   const related = path.length >= 2
     ? `<div class="related-grid">${outcomeSection(state, data.fiscalYear, selected.departmentCode)}</div>`
@@ -120,5 +120,7 @@ export function renderDrilldown(data, group, fundCode, state = {}, previousData 
     `FY${safe(Number(data.fiscalYear) - 1)} ${money(selected.previous)} · change ${selected.change >= 0 ? '+' : ''}${money(selected.change)}`;
   return `<section class="zoom-chart drilldown${path.length ? '' : ' is-root'}" id="spending-drilldown" aria-labelledby="drill-heading"><div class="drill-head"><div><p class="step">${path.length ? `Spending path · level ${path.length} of ${spendingLevels.length}` : `${selected.entries.length} spending areas · FY${safe(data.fiscalYear)}`}</p><h2 id="drill-heading" tabindex="-1">${safe(selected.breadcrumbs.at(-1)?.label || 'Spending areas')}</h2></div><span>${path.length ? `Next: ${level}` : 'Select an area to see its departments'}</span></div>
     ${crumb}<div class="drill-total"><span>${path.length ? 'Recorded spending in this path' : 'Recorded spending'}</span><strong>${money(selected.total)}</strong><small>${prior}</small></div>
-    <div class="zoom-workspace"><div>${options}</div>${related}</div></section>`;
+    <div class="zoom-workspace">${selected.level ? '' : vendorSection(state)}${related}
+      <details class="classification-list" data-info-key="classification-list"><summary>Browse categories as a list</summary>${options}</details>
+    </div></section>`;
 }

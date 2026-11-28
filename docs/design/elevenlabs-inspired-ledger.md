@@ -2,50 +2,51 @@
 
 ## Reference and intent
 
-The [ElevenLabs homepage](https://elevenlabs.io/) is the main layout reference. Its current opening uses a concise headline, a separate explanation, generous white space, and one prominent interactive demonstration. The [official brand guide](https://elevenlabs.io/brand) describes a restrained monochrome approach for ElevenAPI and distinct color systems for other products. A [2026 homepage capture](https://leos.vn/elevenlabs-la-gi-danh-gia-chi-tiet-cong-cu-tao-giong-noi-ai-so-1-2026/) shows the split introduction, filled controls, and a soft demonstration surface. These are observations; the rules below are our adaptation for public finance data.
+The [ElevenLabs homepage](https://elevenlabs.io/) is the main layout reference, inspected on 2026-11-28. Its opening uses a centered 1180 px canvas, a plain black wordmark, regular-weight headline opposite a short explanation, white space, black and white pill controls, and one pale neutral demonstration surface. Inside that surface, a white active tab sits above the colorful interactive object. The [official brand guide](https://elevenlabs.io/brand) describes a black, white, and neutral visual approach for ElevenAPI, while other products use color as their distinguishing element. These are observations; the rules below adapt them for public finance data.
 
-The ledger keeps its existing teal, rust, and warm neutral palette. The money flow chart remains the opening interaction. The reference informs the composition and restraint, not the use of ElevenLabs logos, orbs, gradients, or product imagery.
+The ledger uses monochrome for its interface and retains color within the money flow, where it distinguishes sources and routes. The Sankey chart type, figures, categories, vendors, and measures remain unchanged. Do not copy ElevenLabs logos, orbs, gradients, or product imagery.
 
 ## Page composition
 
-1. Use a small, quiet masthead with the project name and place. Let spacing, not a box, separate it from the page.
-2. Split the introduction on wide screens: the title occupies the left, while the one-sentence instruction, data date, and source sit in a narrower right column. Stack these in reading order on mobile.
-3. Put the fund selector and help disclosure in a compact control row with no enclosing rule.
-4. Place the revenue → funds → spending diagram on one low-contrast surface. This is the sole large panel on the opening view. Its ribbons, fund blocks, and labels carry the data color.
-5. When a spending area is chosen, keep the page header and chart position stable. Replace the diagram with the classification explorer. The selected area retains its original position and the next level appears beside it.
-6. Keep payees and related department measures within the same reading flow, without a second stack of outlined cards.
+1. Center the page in a 1180 px canvas. Use a plain bold project wordmark and a quiet place label, separated from the body by white space.
+2. Split the introduction into equal columns on wide screens: a regular-weight title on the left, and the instruction, data date, and source on the right. Stack these in reading order on mobile.
+3. Give the fund selector and help disclosure a compact header inside the same pale surface as the chart. The selected fund control is white, rounded, and free of a dark outline.
+4. Place the revenue → funds → spending diagram immediately below that header. The neutral surface supports the chart instead of competing with its ribbons and labels. Keep the three column labels and all amounts.
+5. When a spending area is chosen, scroll the chart surface into view and transform it into a focused Sankey. A rail shows all siblings in their original order and marks the selection. Its spending total fans into every category at the next level as proportional ribbons. Repeat this through the detailed cost level. Keep breadcrumbs and prior-year values in the chart header.
+6. At the last cost level, lead to named payees and vouchers below the flow. These payment records have a different accounting basis; do not draw a proportional ribbon from spending to vendors. Show related department outcomes and the category list below the chart, with the category list available in a disclosure.
 
 ## Tokens
 
 | Role | Value | Use |
 | --- | --- | --- |
-| Page | `#f7f5ef` | Warm canvas. |
-| Chart surface | `#f0f1ec` | One soft area around the opening diagram. |
-| Primary ink | `#153238` | Titles, values, and data labels. |
-| Deep teal | `#173e43` | Fund nodes, selected text, and filled emphasis. |
-| Rust | `#b56c55` | Signed negative entries and links. |
-| Selected fill | `#e5eee6` | Active hierarchy row. |
-| Muted ink | `#5b7169` | Dates, source notes, and supporting text. |
-| Hairline | `#dbe3da` | Row division only. |
+| Page | `#ffffff` | Clean canvas. |
+| Demonstration surface | `#f4f3f2` | Chart and classification workspace. |
+| Primary ink | `#171717` | Titles, values, controls, and selected text. |
+| Fund blocks | `#252525` | Dark anchors in the chart. |
+| Chart colors | Existing teal and rust scale | Encode ribbons and spending nodes only. |
+| Active fill | `#ffffff` | Selected hierarchy row inside the neutral workspace. |
+| Muted ink | `#777777` | Dates, provenance, and supporting text. |
+| Hairline | `#e3e3e3` | Row division only. |
 
-Use DM Sans throughout, with tabular numerals for amounts. The page title uses 32–58 px depending on viewport; selected category titles use 28–40 px; column titles and primary row names use 14–16 px; comparison and provenance text use 11–12 px. Avoid all-caps text except the masthead and compact chart column labels. The spacing scale is 4, 8, 12, 20, 32, 48, and 64 px.
+Use Arial or a close neutral sans throughout, with tabular numerals for amounts. The page title uses 34–48 px and weight 400; selected category titles use 28–40 px and weight 400; column titles and primary row names use 14–16 px and weight 600; comparison and provenance text use 11–12 px. Avoid all-caps text except the compact chart column labels and existing footer. The spacing scale is 4, 8, 12, 20, 32, 48, and 64 px.
 
 ## Surfaces, borders, and controls
 
-An outer border, shadow, or repeated outlined card must not define the chart, adjustment, hierarchy column, or measure list. Use whitespace and one tonal surface to establish hierarchy. A hairline may separate adjacent data rows, never surround each row. Avoid decorative gradients and icon badges.
+An outer border, shadow, or repeated outlined card must not define the chart, adjustment, hierarchy column, or measure list. Use white space and the neutral workspace to establish hierarchy. A hairline may separate adjacent data rows, never surround each row. Avoid decorative gradients and icon badges.
 
-The fund selector uses a filled neutral surface with no resting border. The current breadcrumb is bold text rather than a filled chip. The selected hierarchy row uses the pale teal fill and stronger text; siblings remain legible. Hover adds only a small tonal shift. Links remain underlined. Keyboard focus has a visible outline even though resting controls do not.
+The fund selector uses a white pill on the neutral surface, like an active tab. The current breadcrumb is stronger black text rather than a filled chip. The selected hierarchy row is white within the neutral workspace; siblings remain legible and in the same order. Hover adds only a small tonal shift. Links remain underlined. Keyboard focus has a visible outline even though resting controls do not.
 
-The signed adjustment is a compact reading strip below the diagram, inside the chart surface. Show positive amount, signed adjustment, and recorded amount as a simple equation, with the signed value in rust. Keep the prior-year comparison adjacent. Do not make a separate bordered accounting card.
+The signed adjustment is a compact reading strip below the opening diagram, inside the chart surface. Show positive amount, signed adjustment, and recorded amount as a simple equation, with the signed value in rust. Keep the prior-year comparison adjacent. Do not make a separate bordered accounting card.
 
 ## Motion and mobile
 
-Motion serves navigation only: a newly revealed column may fade in within 180 ms. Rows do not reorder or lift on hover. `prefers-reduced-motion` removes the reveal. At 390 px the introduction stacks, the diagram scrolls inside its surface with a direct jump to spending, and the page itself has no horizontal overflow. In the drilldown, selected ancestors remain scrollable context above a full-width next level.
+Motion serves navigation only: a new Sankey depth fades and slides no more than 8 px within 220 ms, the page smoothly scrolls to the focused surface, and rows or ribbons change tone within 160 ms. Rows do not reorder or lift on hover. `prefers-reduced-motion` removes these transitions and uses immediate scrolling. At 390 px the introduction stacks, the opening diagram has a direct jump to spending, and a focused diagram has a direct jump to its next categories. The page itself has no horizontal overflow; the chart scrolls inside its surface. The selected sibling stays in view.
 
 ## Acceptance
 
 - The opening chart has no visible rectangular outline or card shadow.
 - The page has one clear visual starting point: the money flow.
+- Every spending level is represented by a Sankey split with all its categories, until the vendor payment boundary.
 - Selected and unselected spending areas are distinguishable without relying only on color.
 - The adjustment, payee, and outcome sections read as part of the page instead of nested boxes.
 - Desktop and 390 px mobile preserve the spending path, source links, prior-year values, keyboard focus, and reduced-motion behavior.

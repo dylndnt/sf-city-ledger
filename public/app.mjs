@@ -101,9 +101,23 @@ const easeBranchMovement = previous => {
   }
 };
 const keepPathVisible = () => {
-  const path = root.querySelector('.drill-breadcrumb');
-  if (!path || path.scrollWidth <= path.clientWidth) return;
-  path.scrollLeft = path.scrollWidth - path.clientWidth;
+  for (const path of root.querySelectorAll('.focus-breadcrumb, .drill-breadcrumb')) {
+    if (path.scrollWidth > path.clientWidth) path.scrollLeft = path.scrollWidth - path.clientWidth;
+  }
+};
+const keepFocusedSiblingVisible = () => {
+  const list = root.querySelector('.focus-sibling-list');
+  const selected = list?.querySelector('.is-current');
+  if (!selected) return;
+  const mobile = matchMedia('(max-width: 760px)').matches;
+  const scroller = mobile ? list : list.closest('.focus-rail');
+  const outer = scroller.getBoundingClientRect();
+  const inner = selected.getBoundingClientRect();
+  const offset = mobile
+    ? { left: scroller.scrollLeft + inner.left - outer.left - (outer.width - inner.width) / 2 }
+    : { top: scroller.scrollTop + inner.top - outer.top - (outer.height - inner.height) / 2 };
+  scroller.scrollTo({ ...offset,
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 };
 const updateDrilldown = (current, incoming) => {
   current.className = incoming.className;
@@ -115,14 +129,8 @@ const updateDrilldown = (current, incoming) => {
   const pathScroll = path.scrollLeft;
   path.replaceChildren(...incoming.querySelector('.drill-breadcrumb').childNodes);
   path.scrollLeft = pathScroll;
-  const flow = current.querySelector('.branch-flow');
-  flow.className = incoming.querySelector('.branch-flow').className;
-  flow.replaceChildren(...incoming.querySelector('.branch-flow').childNodes);
-  const related = current.querySelector('.related-grid');
-  const nextRelated = incoming.querySelector('.related-grid');
-  if (related && nextRelated) related.replaceWith(nextRelated);
-  else if (related) related.remove();
-  else if (nextRelated) current.querySelector('.zoom-workspace').append(nextRelated);
+  const workspace = current.querySelector('.zoom-workspace');
+  workspace.replaceChildren(...incoming.querySelector('.zoom-workspace').childNodes);
 };
 const draw = () => {
   hideFlowTooltip();
@@ -146,7 +154,14 @@ const draw = () => {
   if (stage && sameScope) {
     const drilldown = stage.querySelector('#spending-drilldown');
     const nextDrilldown = nextStage.querySelector('#spending-drilldown');
-    if (drilldown && nextDrilldown) updateDrilldown(drilldown, nextDrilldown);
+    if (drilldown && nextDrilldown) {
+      const focused = stage.querySelector('.focused-sankey');
+      const nextFocused = nextStage.querySelector('.focused-sankey');
+      if (focused && nextFocused && focused.dataset.focusKey !== nextFocused.dataset.focusKey) {
+        focused.replaceWith(nextFocused);
+      }
+      updateDrilldown(drilldown, nextDrilldown);
+    }
     else stage.replaceChildren(...nextStage.childNodes);
   } else root.replaceChildren(...next.childNodes);
   for (const { list, top, left } of scrollPositions) {
@@ -266,7 +281,11 @@ const choosePath = path => {
     explorer.outcomeStatus = 'ready';
   }
   draw();
-  root.querySelector('#drill-heading')?.focus({ preventScroll: true });
+  root.querySelector('.focus-heading')?.focus({ preventScroll: true });
+  keepFocusedSiblingVisible();
+  const destination = root.querySelector(path.length ? '.focused-sankey' : '.sankey-figure');
+  destination?.scrollIntoView({ block: 'start',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   if (explorer.outcomeStatus !== 'ready') loadOutcomes();
   loadVendors();
   explorer.animate = false;
@@ -288,12 +307,26 @@ root.addEventListener('keydown', event => {
     event.preventDefault();
     choosePath([event.target.dataset.spendingRoot]);
   }
+  if ((event.key === 'Enter' || event.key === ' ') && event.target.matches?.('g[data-next-code]')) {
+    event.preventDefault();
+    choosePath([...explorer.path, event.target.dataset.nextCode]);
+  }
 });
 
 root.addEventListener('click', event => {
   if (event.target.closest('[data-jump-spending]')) {
     const scroller = root.querySelector('.sankey-scroll');
     scroller?.scrollTo({ left: scroller.scrollWidth - scroller.clientWidth, behavior: 'smooth' });
+    return;
+  }
+  if (event.target.closest('[data-jump-branches]')) {
+    const scroller = root.querySelector('.focus-canvas-scroll');
+    scroller?.scrollTo({ left: scroller.scrollWidth - scroller.clientWidth,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    return;
+  }
+  if (event.target.closest('[data-scroll-payees]')) {
+    root.querySelector('#vendor-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   const spendingRoot = event.target.closest('[data-spending-root]');
