@@ -40,7 +40,7 @@ The signed adjustment is a compact reading strip below the opening diagram, insi
 
 ## Motion and mobile
 
-Motion serves navigation only: a new Sankey depth fades and slides no more than 8 px within 220 ms, the page smoothly scrolls to the focused surface, and rows or ribbons change tone within 160 ms. Rows do not reorder or lift on hover. `prefers-reduced-motion` removes these transitions and uses immediate scrolling. At 390 px the introduction stacks, the opening diagram has a direct jump to spending, and a focused diagram has a direct jump to its next categories. The page itself has no horizontal overflow; the chart scrolls inside its surface. The selected sibling stays in view.
+Motion serves navigation only: a new Sankey depth fades and slides no more than 8 px within 220 ms, the page smoothly scrolls to the focused surface, and rows or ribbons change tone within 160 ms. Rows do not reorder or lift on hover. `prefers-reduced-motion` removes these transitions and uses immediate scrolling. At 390 px the introduction stacks. The opening chart has three visible stage controls for revenue, funds, and spending; tapping them moves the diagram to that stage. Deeper splits use a separate phone-width Sankey drawing, so their category choices require no sideways scrolling. A button moves down to the next categories, and the selected sibling stays in view. The page itself has no horizontal overflow.
 
 ## Acceptance
 
@@ -49,4 +49,4 @@ Motion serves navigation only: a new Sankey depth fades and slides no more than 
 - Every spending level is represented by a Sankey split with all its categories, until the vendor payment boundary.
 - Selected and unselected spending areas are distinguishable without relying only on color.
 - The adjustment, payee, and outcome sections read as part of the page instead of nested boxes.
-- Desktop and 390 px mobile preserve the spending path, source links, prior-year values, keyboard focus, and reduced-motion behavior.
+- Desktop and 390 px mobile preserve the spending path, source links, prior-year values, keyboard focus, and reduced-motion behavior. Mobile category choices are discoverable without a swipe.

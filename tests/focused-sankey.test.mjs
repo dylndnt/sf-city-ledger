@@ -17,7 +17,8 @@ test('opening a spending area fans out into every department in a Sankey', () =>
   for (const department of departments) {
     assert.match(html, new RegExp(`data-next-code="${department.code}"`));
   }
-  assert.equal((html.match(/data-next-code=/g) || []).length, departments.length);
+  assert.equal((html.match(/class="focus-child"/g) || []).length, departments.length);
+  assert.equal((html.match(/class="focus-mobile-child"/g) || []).length, departments.length);
 });
 
 test('each deeper choice becomes the new Sankey source and retains sibling order', () => {
@@ -27,7 +28,8 @@ test('each deeper choice becomes the new Sankey source and retains sibling order
   assert.match(html, /data-next-code="CAP"/);
   assert.match(html, /data-branch-depth="1" data-branch-code="DPW"/);
   assert.ok(html.indexOf('data-branch-code="PUC"') < html.indexOf('data-branch-code="DPW"'));
-  assert.equal((html.match(/data-next-code=/g) || []).length, programs.length);
+  assert.equal((html.match(/class="focus-child"/g) || []).length, programs.length);
+  assert.equal((html.match(/class="focus-mobile-child"/g) || []).length, programs.length);
 });
 
 test('the final classification ends at payees without inventing another spending level', () => {
@@ -50,6 +52,6 @@ test('negative category entries stay visible without a misleading positive ribbo
   const html = renderFocusedSankey(sample, 'All city funds', '', ['02']);
   assert.match(html, /data-next-code="POS"/);
   assert.match(html, /data-next-code="NEG"/);
-  assert.equal((html.match(/class="focus-ribbon"/g) || []).length, 1);
+  assert.equal((html.match(/class="focus-ribbon"/g) || []).length, 2);
   assert.doesNotMatch(html, /NaN|Infinity/);
 });

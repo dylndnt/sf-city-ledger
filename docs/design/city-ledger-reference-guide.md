@@ -47,7 +47,7 @@ For related department measures, keep each title, observation date, and prior va
 
 ## Visual rules and responsive behavior
 
-Use [City Ledger visual system](elevenlabs-inspired-ledger.md) for the current type, color, spacing, surface, border, motion, and mobile rules. The opening flow chart retains its ribbon colors. At 390 px it scrolls inside its surface with a direct jump to spending areas; a focused chart offers a jump to its next categories. The selected sibling stays in view. The prior-year line stays attached to its current amount.
+Use [City Ledger visual system](elevenlabs-inspired-ledger.md) for the current type, color, spacing, surface, border, motion, and mobile rules. The opening flow chart retains its ribbon colors. At 390 px three visible stage controls move between revenue, funds, and spending. Focused categories use a phone-width Sankey with the next choices visible in the page flow. The selected sibling stays in view. The prior-year line stays attached to its current amount.
 
 ## Acceptance review
 

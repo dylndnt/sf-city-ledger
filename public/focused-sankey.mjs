@@ -83,7 +83,7 @@ function splitDiagram(selected, fiscalYear) {
     </g>`;
   }).join('');
   const parentLines = lines(selected.breadcrumbs.at(-1).label, 22);
-  return `<svg viewBox="0 0 850 ${height}" role="group" aria-label="${safe(selected.breadcrumbs.at(-1).label)} spending split into ${entries.length} ${safe(selected.level.name.toLowerCase())} categories" xmlns="http://www.w3.org/2000/svg">
+  return `<svg class="focus-desktop-svg" viewBox="0 0 850 ${height}" role="group" aria-label="${safe(selected.breadcrumbs.at(-1).label)} spending split into ${entries.length} ${safe(selected.level.name.toLowerCase())} categories" xmlns="http://www.w3.org/2000/svg">
     <text class="focus-column-heading" x="24" y="31">SELECTED ${safe(spendingLevels[selected.breadcrumbs.length - 1].name.toUpperCase())}</text>
     <text class="focus-column-heading" x="565" y="31">${safe(selected.level.name.toUpperCase())}</text>
     <g class="focus-ribbons">${ribbons}</g>
@@ -96,12 +96,63 @@ function splitDiagram(selected, fiscalYear) {
   </svg>`;
 }
 
+function splitDiagramMobile(selected, fiscalYear) {
+  const entries = selected.entries;
+  const positive = sum(entries.map(entry => Math.max(0, entry.amount)));
+  const scale = 210 / Math.max(1, positive);
+  const children = entries.map(entry => {
+    const labelLines = lines(entry.label, 17);
+    return { ...entry, labelLines, thickness: Math.max(0, entry.amount) * scale,
+      height: Math.max(70 + (labelLines.length - 1) * 13, Math.max(0, entry.amount) * scale) };
+  });
+  const contentHeight = sum(children.map(child => child.height)) + Math.max(0, children.length - 1) * 8;
+  const height = Math.max(590, contentHeight + 72);
+  let y = 56;
+  let sourceOffset = 0;
+  const ribbons = [];
+  const nodes = [];
+  for (const child of children) {
+    if (child.thickness > 0) {
+      ribbons.push(`<path class="focus-ribbon" d="${ribbon(80, 110, 70 + sourceOffset,
+        y + (child.height - child.thickness) / 2, child.thickness)}" data-flow="true"
+        data-amount="${safe(exactMoney(child.amount))}"
+        data-route="${safe(`${selected.breadcrumbs.at(-1).label} → ${child.label}`)}" tabindex="0"/>`);
+      sourceOffset += child.thickness;
+    }
+    const labelY = y + 15;
+    const amountY = labelY + child.labelLines.length * 13;
+    const prior = child.previous === null ? 'Prior year unavailable' : `FY${Number(fiscalYear) - 1} ${money(child.previous)}`;
+    const change = child.previous === null ? '' : `${signedMoney(child.change)}${child.previous > 0 ? ` · ${child.change > 0 ? '+' : ''}${((child.change / child.previous) * 100).toFixed(1)}%` : ''}`;
+    nodes.push(`<g class="focus-mobile-child" data-next-code="${safe(child.code)}" role="button" tabindex="0"
+      aria-label="Open ${safe(child.label)}: ${safe(exactMoney(child.amount))}">
+      <rect class="focus-mobile-hit" x="105" y="${y}" width="172" height="${child.height}" rx="7"/>
+      <rect class="focus-mobile-bar" x="110" y="${y + (child.height - Math.max(4, child.thickness)) / 2}"
+        width="6" height="${Math.max(4, child.thickness)}" rx="3"/>
+      <text class="focus-mobile-name" x="126" y="${labelY}">${child.labelLines.map((line, index) =>
+        `<tspan x="126" dy="${index ? 13 : 0}">${safe(line)}</tspan>`).join('')}</text>
+      <text class="focus-mobile-value" x="126" y="${amountY}">${money(child.amount)}</text>
+      <text class="focus-mobile-prior" x="126" y="${amountY + 12}">${safe(prior)}</text>
+      <text class="focus-mobile-prior" x="126" y="${amountY + 24}">${safe(change)}</text>
+    </g>`);
+    y += child.height + 8;
+  }
+  return `<svg class="focus-mobile-svg" viewBox="0 0 280 ${height}" role="group"
+    aria-label="${safe(selected.breadcrumbs.at(-1).label)} spending split into ${entries.length} ${safe(selected.level.name.toLowerCase())} categories" xmlns="http://www.w3.org/2000/svg">
+    <text class="focus-column-heading" x="8" y="30">SELECTED</text>
+    <text class="focus-column-heading" x="110" y="30">${safe(selected.level.name.toUpperCase())}</text>
+    <g class="focus-ribbons">${ribbons.join('')}</g>
+    <g class="focus-mobile-parent"><rect x="8" y="70" width="72" height="210" rx="10"/>
+      <text x="16" y="97">${money(selected.total)}</text></g>
+    <g class="focus-children">${nodes.join('')}</g>
+  </svg>`;
+}
+
 export function renderFocusedSankey(data, group, fundCode, path, previousData = null) {
   if (!path.length) throw new Error('select a spending area first');
   const selected = compareSpending(data, previousData, group, fundCode, path);
   const level = selected.level?.name ?? 'Payees and vouchers';
   const prior = comparison({ previous: selected.previous, change: selected.change }, Number(data.fiscalYear) - 1);
-  const diagram = selected.level ? splitDiagram(selected, data.fiscalYear)
+  const diagram = selected.level ? splitDiagram(selected, data.fiscalYear) + splitDiagramMobile(selected, data.fiscalYear)
     : `<div class="focus-payee-destination"><strong>Payees and vouchers</strong><span>Paid voucher records appear below for this detailed cost.</span><button type="button" data-scroll-payees>See paid vendors ↓</button></div>`;
   const breadcrumbs = `<nav class="focus-breadcrumb" aria-label="Spending path"><button type="button" data-depth="-1">All spending</button>${selected.breadcrumbs.map((item, index) =>
     `<span aria-hidden="true">›</span><button type="button" data-depth="${index}"${index === path.length - 1 ? ' aria-current="page"' : ''}>${safe(item.label)}</button>`).join('')}</nav>`;
@@ -114,7 +165,7 @@ export function renderFocusedSankey(data, group, fundCode, path, previousData = 
     <div class="focus-guide"><span>${safe(spendingLevels[path.length - 1].name)} → ${safe(level)}</span>
       <span>${selected.level ? 'Select a branch to continue' : 'Vendor payments are listed below'}</span></div>
     <div class="focus-chart">${siblingRail(data, previousData, group, fundCode, path)}
-      <div class="focus-canvas">${selected.level ? '<button class="focus-jump" type="button" data-jump-branches>See next categories →</button>' : ''}
+      <div class="focus-canvas">${selected.level ? '<button class="focus-jump" type="button" data-jump-branches>See next categories ↓</button>' : ''}
       <div class="focus-canvas-scroll">${diagram}</div></div></div>
     <div class="flow-tooltip" aria-hidden="true" hidden><strong data-tooltip-amount></strong><span data-tooltip-route></span></div>
     <figcaption>Ribbon width shows positive recorded spending. Negative entries remain labeled in their category. Voucher payments use a separate source and may not equal this total.</figcaption>

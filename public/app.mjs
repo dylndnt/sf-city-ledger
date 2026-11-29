@@ -302,6 +302,17 @@ root.addEventListener('focusout', event => {
   if (event.target.closest?.('[data-flow]')) hideFlowTooltip();
 });
 root.addEventListener('scroll', hideFlowTooltip, true);
+root.addEventListener('scroll', event => {
+  if (!event.target.matches?.('.sankey-scroll')) return;
+  const scroller = event.target;
+  const maximum = scroller.scrollWidth - scroller.clientWidth;
+  const position = maximum ? scroller.scrollLeft / maximum : 0;
+  const active = position < .25 ? 'revenue' : position < .85 ? 'funds' : 'spending';
+  for (const button of root.querySelectorAll('[data-chart-stage]')) {
+    if (button.dataset.chartStage === active) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  }
+}, true);
 root.addEventListener('keydown', event => {
   if ((event.key === 'Enter' || event.key === ' ') && event.target.matches?.('[data-spending-root]')) {
     event.preventDefault();
@@ -314,12 +325,28 @@ root.addEventListener('keydown', event => {
 });
 
 root.addEventListener('click', event => {
+  const chartStage = event.target.closest('[data-chart-stage]');
+  if (chartStage) {
+    const scroller = root.querySelector('.sankey-scroll');
+    if (!scroller) return;
+    const maximum = scroller.scrollWidth - scroller.clientWidth;
+    const left = chartStage.dataset.chartStage === 'revenue' ? 0
+      : chartStage.dataset.chartStage === 'funds' ? maximum * .55 : maximum;
+    scroller.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    return;
+  }
   if (event.target.closest('[data-jump-spending]')) {
     const scroller = root.querySelector('.sankey-scroll');
     scroller?.scrollTo({ left: scroller.scrollWidth - scroller.clientWidth, behavior: 'smooth' });
     return;
   }
   if (event.target.closest('[data-jump-branches]')) {
+    const mobile = root.querySelector('.focus-mobile-svg');
+    if (mobile && getComputedStyle(mobile).display !== 'none') {
+      mobile.querySelector('[data-next-code]')?.scrollIntoView({ block: 'center',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
     const scroller = root.querySelector('.focus-canvas-scroll');
     scroller?.scrollTo({ left: scroller.scrollWidth - scroller.clientWidth,
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
